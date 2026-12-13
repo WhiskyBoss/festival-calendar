@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>節慶習俗日曆｜台灣全年節慶</title>
+<meta name="description" content="台灣全年節慶日曆：傳統節日、原住民祭典、地方慶典的由來、習俗、禁忌與食物。農曆換算為近似，請以農民曆為準。">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;background:#fdf8f0;color:#33241a;line-height:1.6}
+header{background:linear-gradient(135deg,#8c1d18,#c0392b 55%,#e67e22);color:#fff;padding:28px 16px 22px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.7rem}header p{margin:0;opacity:.92}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.notice{background:#fff3d6;border:1px solid #e3b959;border-radius:12px;padding:10px 14px;font-size:.9rem;margin-bottom:14px}
+.countdown{background:#8c1d18;color:#fff;border-radius:16px;padding:18px;text-align:center;margin-bottom:16px}
+.countdown .big{font-size:2rem;font-weight:800}.countdown small{opacity:.9}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{border:1px solid #d8bfa5;background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:.95rem}
+.chip.on{background:#c0392b;color:#fff;border-color:#c0392b}
+.btn{background:#8c1d18;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-size:1rem}
+.btn.alt{background:#fff;color:#8c1d18;border:1px solid #8c1d18}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;font-weight:700;color:#8a6d4f;font-size:.85rem;padding:4px 0}
+.day{background:#fff;border:1px solid #ecdcc6;border-radius:10px;min-height:74px;padding:6px;font-size:.8rem}
+.day.empty{background:transparent;border:0}.day.today{border-color:#c0392b;box-shadow:0 0 0 2px #f3c1bb}
+.day .num{font-weight:700}
+.evt{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:2px 6px;margin-top:4px;cursor:pointer;font-size:.75rem;color:#fff}
+.evt.trad{background:#c0392b}.evt.indig{background:#2e7d4f}.evt.local{background:#7d4fa6}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #ecdcc6;border-radius:14px;padding:14px;cursor:pointer;text-align:left;width:100%}
+.card h3{margin:0 0 4px}.card .meta{font-size:.88rem;color:#6b5138}
+.tag{display:inline-block;font-size:.72rem;border-radius:999px;padding:1px 9px;color:#fff}
+.tag.trad{background:#c0392b}.tag.indig{background:#2e7d4f}.tag.local{background:#7d4fa6}
+.panel{background:#fff;border:1px solid #ecdcc6;border-radius:14px;padding:18px;margin-top:16px}
+.panel h2{margin:0 0 4px}.panel h4{margin:14px 0 4px;color:#8c1d18}
+.panel ul{margin:4px 0;padding-left:20px}
+.hidden{display:none}footer{text-align:center;color:#7a6750;font-size:.85rem;padding:24px 16px 36px}
+@media(max-width:640px){.day{min-height:58px;font-size:.7rem}.evt{font-size:.65rem;padding:2px 4px}}
+</style>
+</head>
+<body>
+<header><h1>🏮 節慶習俗日曆</h1><p>台灣全年節慶：傳統節日 × 原住民祭典 × 地方慶典</p></header>
+<div class="wrap">
+<div class="notice">⚠️ 農曆節日的國曆日期為<strong>近似換算</strong>（內建 2025–2028 年對照，超出範圍以每年約 354 天估算），實際日期請以農民曆與各主辦單位公告為準；原住民祭典日期多由部落依傳統決定，本站僅標示約略季節。</div>
+<div class="countdown" id="countdown"></div>
+<div class="controls" id="filters"></div>
+<div class="controls">
+<button class="btn" id="viewCal">📅 月曆檢視</button>
+<button class="btn alt" id="viewList">📋 清單檢視</button>
+</div>
+<section id="calSection">
+<div class="calhead">
+<button class="btn alt" id="prevMonth">← 上個月</button>
+<h2 id="calTitle" style="margin:0"></h2>
+<button class="btn alt" id="nextMonth">下個月 →</button>
+</div>
+<div class="cal" id="cal"></div>
+<p style="font-size:.85rem;color:#7a6750"><span class="tag trad">傳統節日</span> <span class="tag indig">原住民祭典</span> <span class="tag local">地方慶典</span> 點節慶看由來、習俗、禁忌與食物。</p>
+</section>
+<section id="listSection" class="hidden"><div class="list" id="list"></div></section>
+<div class="panel hidden" id="detail"></div>
+</div>
+<footer>免責聲明：本站為非營利教育示意網站，日期換算與習俗整理均為約略，可能因地區、族群與年份而異；參與祭典請尊重部落與主辦單位規範，未經邀請勿擅入祭儀場域。正式日期請以農民曆及官方公告為準。</footer>
+<script>
+"use strict";
+/* type: trad 傳統節日 / indig 原住民祭典 / local 地方慶典
+   dates: 農曆節日各年國曆近似日期；fixed: 固定國曆 MM-DD（約）；approx: 約略月日（季節性祭典） */
+function F(id,name,type,rule,when,region,origin,customs,taboos,foods){
+  return{id:id,name:name,type:type,rule:rule,when:when,region:region,origin:origin,customs:customs,taboos:taboos,foods:foods};
+}
+var FESTIVALS=[
+F("cny-eve","除夕","trad","農曆十二月三十（小月為廿九）",{dates:{2025:"2025-01-28",2026:"2026-02-16",2027:"2027-02-05",2028:"2028-01-25"}},"全台",
+"歲末最後一夜，源自古代歲末祭祖與「年獸」傳說，全家團圓守歲迎新年。",
+["圍爐吃年夜飯","守歲不早睡","貼春聯、發壓歲錢","祭祖拜拜"],
+["忌打破碗盤（若打破要說「歲歲平安」）","忌說不吉利的話","年夜飯忌吃光，留有餘裕"],
+["佛跳牆","長年菜（芥菜）","魚（年年有餘）","年糕","餃子（招財進寶）"]),
+F("cny","春節（大年初一）","trad","農曆正月初一",{dates:{2025:"2025-01-29",2026:"2026-02-17",2027:"2027-02-06",2028:"2028-01-26"}},"全台",
+"農曆新年，源於上古歲首祈年祭祀，是華人社會最重要的節日，象徵辭舊迎新。",
+["走春拜年","到廟裡拜拜祈福","放鞭炮","初二回娘家"],
+["忌掃地倒垃圾（怕掃走財運）","忌打破器物","忌午睡、忌叫人起床","忌向人借錢"],
+["年糕","發糕","蘿蔔糕","瓜子糖果","橘子（大吉大利）"]),
+F("lantern","元宵節","trad","農曆正月十五",{dates:{2025:"2025-02-12",2026:"2026-03-03",2027:"2027-02-20",2028:"2028-02-09"}},"全台",
+"正月十五上元節，古代張燈結綵祈福；台灣各地燈會盛大，號稱「小過年」。",
+["賞花燈、猜燈謎","提燈籠夜遊","各地燈會主燈秀"],
+["忌打破燈籠","傳統上忌剪髮（怕犯太歲，民間說法）"],
+["湯圓（元宵）","甜湯圓象徵團圓"]),
+F("qingming","清明節","trad","國曆約 4 月 4–5 日（節氣）",{fixed:"04-04"},"全台",
+"二十四節氣之一，源於寒食節與上巳節，慎終追遠、掃墓祭祖的日子，也是踏青時節。",
+["掃墓祭祖","準備潤餅祭拜","踏青郊遊"],
+["掃墓忌穿鮮豔衣物","忌在墓地嬉鬧拍照（民間習俗）","孕婦、幼兒傳統上少近墓地"],
+["潤餅","草仔粿","紅龜粿"]),
+F("mazu","大甲媽祖遶境","local","農曆三月（約國曆 4 月，日期每年公告）",{dates:{2025:"2025-04-04",2026:"2026-04-17",2027:"2027-04-08",2028:"2028-03-28"}},"台中大甲至雲林新港（跨縣市）",
+"大甲鎮瀾宮媽祖往新港奉天宮進香遶境，九天八夜徒步，聯合國教科文組織認可的無形文化資產，被譽為世界三大宗教慶典之一。日期為近似，依廟方公告。",
+["徒步隨香、鑽轎腳祈福","沿途商家供免費飲食","陣頭、藝閣表演"],
+["遶境期間傳統上茹素、戒酒","忌觸摸神轎（除非獲准）","生理期傳統禁忌因廟方規範而異"],
+["沿途平安餐","素食點心","仙草茶、青草茶"]),
+F("flyingfish","飛魚祭（達悟族）","indig","約 2–6 月飛魚季（部落依傳統決定）",{approx:"03-15"},"台東蘭嶼",
+"達悟族（雅美族）依飛魚洄游季節舉行招魚祭、飛魚祭與收穫祭，感謝海洋、祈求漁獲豐收，祭儀貫穿整個飛魚季。",
+["招魚祭迎飛魚","拼板舟下水儀式","分食飛魚、曬飛魚乾"],
+["飛魚季有嚴格禁忌：忌食特定魚種搭配","女性傳統上不登拼板舟","未經邀請勿擅入祭儀、勿任意拍照"],
+["飛魚乾","芋頭","地瓜","小米酒（傳統）"]),
+F("earshoot","射耳祭（布農族）","indig","約 4–5 月（各部落不同）",{approx:"04-20"},"南投、台東、花蓮布農部落",
+"布農族傳統祭儀，男子射鹿耳祭槍祈福、傳承狩獵文化，並吟唱八部合音祈禱小米豐收。",
+["射耳儀式","八部合音（pasibutbut）","傳統競技與歌舞"],
+["祭儀由部落主導，外人應尊重邀請與規範","忌任意觸碰祭器"],
+["烤肉","小米酒（傳統）","地瓜、芋頭"]),
+F("dragonboat","端午節","trad","農曆五月初五",{dates:{2025:"2025-05-31",2026:"2026-06-19",2027:"2027-06-09",2028:"2028-05-28"}},"全台",
+"紀念屈原投汨羅江，划龍舟、包粽子驅邪避疫；也是夏季驅五毒的節日。",
+["划龍舟競賽","包粽子、立蛋","掛艾草菖蒲、配香包","午時取午時水"],
+["忌在端午下水游泳（民間說法）","忌送粽子一串給喪家（習俗）"],
+["粽子（北部粽／南部粽）","雄黃酒（傳統，現多以香包取代）","茄子、菜豆、瓠瓜（端午三寶）"]),
+F("harvest-amis","豐年祭（阿美族 Ilisin）","indig","約 7–8 月（各部落不同）",{approx:"08-01"},"花蓮、台東阿美部落",
+"阿美族最重要的祭典，感謝祖靈與神靈賜予豐收，年齡階級訓練與迎靈、宴靈、送靈儀式，歌舞徹夜。",
+["年齡階級（selal）儀式","迎靈、宴靈、送靈","大會舞（malikuda）"],
+["祭典期間有飲食與行為禁忌，依部落規範","未受邀請勿擅入祭場、勿任意跟跳大會舞","拍照前應先徵得同意"],
+["糯米飯、麻糬（toron）","烤肉","小米酒（傳統）"]),
+F("millet-paiwan","小米收穫祭（排灣／魯凱）","indig","約 7–8 月（各部落不同）",{approx:"07-20"},"屏東、台東排灣與魯凱部落",
+"小米為傳統主食與神聖作物，收穫祭感謝祖靈、祈求來年豐收，是排灣、魯凱等族重要祭儀。",
+["祭小米倉、獻新穀","傳統歌舞、鞦韆（魯凱）","分享收穫"],
+["小米祭儀禁忌多，依部落頭目與祭司規範","外人勿擅動祭品"],
+["小米飯、小米糕","芋頭乾","烤肉"]),
+F("ancestral-seediq","祖靈祭（賽德克／太魯閣）","indig","約 8 月（各部落不同）",{approx:"08-10"},"南投仁愛、花蓮秀林等地",
+"感恩祖靈（utux）庇佑、遵循祖訓 Gaya 的祭儀，凝聚族人認同。",
+["祭祖儀式","傳統歌舞與織布展示","共享獵物與收穫"],
+["遵循 Gaya 祖訓","祭儀場域尊重部落規範"],
+["烤肉","糯米飯","地瓜"]),
+F("qixi","七夕","trad","農曆七月初七",{dates:{2025:"2025-08-29",2026:"2026-08-19",2027:"2027-08-08",2028:"2028-07-28"}},"全台（台南開隆宮做十六歲著名）",
+"牛郎織女鵲橋相會傳說；台灣傳統為「七娘媽生」，拜床母、為孩子做十六歲成年禮。",
+["拜七娘媽、床母保佑孩子","台南做十六歲成年禮","情人節慶祝"],
+["傳統上忌在七夕曬衣（民間說法）"],
+["油飯","雞酒（拜七娘媽）","麻油雞"]),
+F("zhongyuan","中元節","trad","農曆七月十五",{dates:{2025:"2025-09-06",2026:"2026-08-27",2027:"2027-08-16",2028:"2028-08-05"}},"全台（基隆中元祭著名）",
+"道教中元地官赦罪、佛教盂蘭盆節，普度好兄弟、祭祖，基隆中元祭為國家重要民俗。",
+["普度拜拜、放水燈","基隆放水燈遊行","搶孤（頭城、恆春）"],
+["農曆七月民間忌夜遊、游泳、吹口哨（習俗說法）","普度供品插香、忌偷吃祭品"],
+["普度供品：三牲","糕餅","水果、罐頭"]),
+F("yimin","義民祭（客家）","local","農曆七月二十",{dates:{2025:"2025-09-11",2026:"2026-09-01",2027:"2027-08-21",2028:"2028-08-10"}},"新竹新埔義民廟（客庄）",
+"紀念清代保鄉衛民犧牲的義民，客家重要祭典，神豬、神羊比賽與挑擔奉飯為特色。",
+["挑擔奉飯","神豬重量比賽（近年多改創意造型）","客家戲曲、放水燈"],
+["祭典期間莊重，尊重廟方規範"],
+["客家粄條","菜包","擂茶"]),
+F("midautumn","中秋節","trad","農曆八月十五",{dates:{2025:"2025-10-06",2026:"2026-09-25",2027:"2027-09-15",2028:"2028-10-03"}},"全台",
+"月圓人團圓，嫦娥奔月傳說；台灣發展出全民烤肉的獨特習俗（源於烤肉醬廣告，民間說法）。",
+["賞月、烤肉","吃月餅柚子","提燈籠（傳統）"],
+["忌用手指月亮（民間說法：會被割耳朵）","柚子皮帽子戴頭上玩樂無妨，勿浪費食物"],
+["月餅","柚子","烤肉","蛋黃酥"]),
+F("wangboat","東港迎王平安祭典","local","三年一科，約農曆九月（2024、2027…）",{dates:{2025:"2025-10-20",2026:"2026-10-20",2027:"2027-10-20",2028:"2028-10-20"}},"屏東東港、小琉球",
+"迎請代天巡狩千歲爺王船祭典，三年一科，燒王船送瘟祈安，為國家重要民俗。非科年僅為約略示意日期。",
+["請水、遶境、燒王船","陣頭、宋江陣","小琉球迎王"],
+["燒王船時忌喧嘩、忌撿拾王船物品（習俗）","尊重廟方動線管制"],
+["東港海鮮","雙糕潤","飯湯"]),
+F("chongyang","重陽節","trad","農曆九月初九",{dates:{2025:"2025-10-29",2026:"2026-10-18",2027:"2027-10-08",2028:"2028-10-26"}},"全台",
+"九九重陽，登高避邪、敬老崇孝，現代為敬老節，祭祖掃墓（部分地區秋祭）。",
+["登高健行","敬老活動、陪長輩","祭祖（部分地區）"],
+["傳統忌婚嫁（重陽無春，民間說法）"],
+["重陽糕","菊花茶","茱萸酒（傳統）"]),
+F("dwarf","矮靈祭（賽夏族 paSta'ay）","indig","約 10–11 月（兩年一小祭、十年一大祭）",{approx:"11-01"},"新竹五峰、苗栗南庄賽夏部落",
+"賽夏族最重要祭典，紀念並安撫傳說中矮人（ta'ay）之靈，祭歌整夜吟唱、臀鈴舞蹈，莊嚴神秘。",
+["迎靈、娛靈、送靈","整夜祭歌與舞蹈","臀鈴（傳統服飾）"],
+["祭典禁忌嚴格：忌直呼矮靈名諱、忌喧嘩嬉笑","未受邀請勿擅入祭場、拍照錄影須依部落規範","祭期間傳統飲食禁忌依部落規定"],
+["糯米飯","傳統祭品（依部落規範）"]),
+F("dongzhi","冬至","trad","國曆約 12 月 21–22 日（節氣）",{fixed:"12-21"},"全台",
+"一年中白晝最短，古稱「冬節」，吃湯圓添歲，象徵團圓圓滿，民間說「冬至大如年」。",
+["吃湯圓（添一歲）","祭祖拜拜","進補"],
+["湯圓忌吃單數（民間說法：宜雙數）","忌打破碗盤"],
+["湯圓（甜／鹹）","羊肉爐、薑母鴨（進補）"]),
+F("beehive","鹽水蜂炮","local","農曆正月十五元宵（前後）",{dates:{2025:"2025-02-12",2026:"2026-03-03",2027:"2027-02-20",2028:"2028-02-09"}},"台南鹽水",
+"清代瘟疫肆虐，居民迎關聖帝君遶境放鞭炮驅瘟，演變為蜂炮城萬炮齊發，世界知名民俗慶典。",
+["蜂炮城施放","神轎遶境衝炮","全副武裝體驗犁炮"],
+["須穿戴完整防護：全罩安全帽、棉質衣物手套","忌穿化纖衣物（易熔）、忌戴隱形眼鏡","遵守管制區規範"],
+["鹽水意麵","豬頭飯","冬瓜茶"]),
+F("sky-lantern","平溪天燈節","local","農曆正月十五元宵（前後場次）",{dates:{2025:"2025-02-12",2026:"2026-03-03",2027:"2027-02-20",2028:"2028-02-09"}},"新北平溪、十分",
+"清代先民以天燈報平安，演變為元宵放天燈祈福，千盞天燈齊飛為國際知名慶典。請注意環保與山林防火規範。",
+["寫祈願放天燈","十分老街放燈"],
+["忌在禁放區、強風時放天燈","注意防火與垃圾回收，優先選環保天燈"],
+["十分老街小吃","花生捲冰淇淋"]),
+F("handan","炮炸寒單爺","local","農曆正月十五元宵",{dates:{2025:"2025-02-12",2026:"2026-03-03",2027:"2027-02-20",2028:"2028-02-09"}},"台東市",
+"玄壇元帥趙公明（寒單爺）怕冷，信眾以鞭炮炸轎祈福驅寒，台東元宵重頭戲。",
+["肉身寒單爺站轎受炮","遶境祈福"],
+["觀看保持安全距離、戴耳塞口罩","尊重轎班規範"],
+["台東夜市小吃","米苔目"]),
+F("bomb-dragon","苗栗（火旁）龍","local","農曆正月十五元宵前後",{dates:{2025:"2025-02-12",2026:"2026-03-03",2027:"2027-02-20",2028:"2028-02-09"}},"苗栗市（客庄）",
+"客家元宵習俗，以鞭炮炸舞龍（「火旁」為客語炸之意），越炸越旺、祈求平安。",
+["舞龍踩街、炮炸龍身","客家文化表演"],
+["觀看保持距離、注意炮屑"],
+["客家湯圓","牛汶水（客家麻糬）"]),
+F("qianggu","頭城搶孤","local","農曆七月（中元前後）",{dates:{2025:"2025-09-06",2026:"2026-08-27",2027:"2027-08-16",2028:"2028-08-05"}},"宜蘭頭城",
+"中元普度後攀爬孤棧搶奪供品（順風旗），祈求平安豐收，結合民俗競技與普度文化。",
+["攀孤棧、搶順風旗","普度法會"],
+["參賽須組隊受訓，觀眾遵守管制"],
+["宜蘭小吃","糕餅供品"])
+];
+var TYPES={all:"全部",trad:"傳統節日",indig:"原住民祭典",local:"地方慶典"};
+function festById(id){for(var i=0;i<FESTIVALS.length;i++)if(FESTIVALS[i].id===id)return FESTIVALS[i];return null;}
+function parseISO(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function dateInfoInYear(f,year){
+  var w=f.when;
+  if(w.dates){
+    if(w.dates[year])return{date:parseISO(w.dates[year]),estimated:false};
+    var years=Object.keys(w.dates).map(Number).sort(function(a,b){return a-b;});
+    var base=year<years[0]?years[0]:years[years.length-1];
+    var d=parseISO(w.dates[base]);d.setDate(d.getDate()+354*(year-base));
+    return{date:d,estimated:true};
+  }
+  if(w.fixed)return{date:parseISO(year+"-"+w.fixed),estimated:false};
+  return{date:parseISO(year+"-"+w.approx),estimated:true};
+}
+function dateInYear(f,year){return dateInfoInYear(f,year).date;}
+function filterByType(type){return type==="all"?FESTIVALS.slice():FESTIVALS.filter(function(f){return f.type===type;});}
+function festivalsInMonth(year,month,type){
+  return filterByType(type||"all").map(function(f){var info=dateInfoInYear(f,year);return{fest:f,date:info.date,estimated:info.estimated};})
+    .filter(function(e){return e.date.getFullYear()===year&&e.date.getMonth()===month;})
+    .sort(function(a,b){return a.date-b.date;});
+}
+function startOfDay(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function nextFestival(from,type){
+  var base=startOfDay(from||new Date());
+  var best=null;
+  filterByType(type||"all").forEach(function(f){
+    [base.getFullYear(),base.getFullYear()+1].forEach(function(y){
+      var info=dateInfoInYear(f,y);
+      if(info.date>=base&&(!best||info.date<best.date))best={fest:f,date:info.date,estimated:info.estimated};
+    });
+  });
+  if(best)best.days=Math.round((best.date-base)/86400000);
+  return best;
+}
+function fmtDate(d){return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日";}
+window.__app={FESTIVALS:FESTIVALS,TYPES:TYPES,festById:festById,dateInYear:dateInYear,dateInfoInYear:dateInfoInYear,filterByType:filterByType,festivalsInMonth:festivalsInMonth,nextFestival:nextFestival,fmtDate:fmtDate};
+
+/* ---------- UI ---------- */
+var $=function(id){return document.getElementById(id);};
+var curType="all",view="cal";
+var now=new Date(),curY=now.getFullYear(),curM=now.getMonth();
+function renderCountdown(){
+  var n=nextFestival(new Date(),curType);
+  if(!n){$("countdown").innerHTML="目前篩選下無即將到來的節慶";return;}
+  $("countdown").innerHTML="<small>下一個節慶"+(curType==="all"?"":"（"+TYPES[curType]+"）")+"</small>"+
+  "<div class='big'>"+n.fest.name+"</div>"+
+  "<div>"+fmtDate(n.date)+(n.estimated?"（約略日期）":"（近似換算）")+"・"+n.fest.region+"</div>"+
+  "<div style='font-size:1.2rem;margin-top:6px'>"+(n.days===0?"🎉 就是今天！":"倒數 <strong>"+n.days+"</strong> 天")+"</div>";
+}
+$("filters").innerHTML=Object.keys(TYPES).map(function(t){
+  return '<button class="chip'+(t==="all"?" on":"")+'" data-type="'+t+'">'+TYPES[t]+"（"+filterByType(t).length+"）</button>";
+}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("#filters .chip"),function(b){
+  b.onclick=function(){curType=b.getAttribute("data-type");
+    Array.prototype.forEach.call(document.querySelectorAll("#filters .chip"),function(x){x.classList.toggle("on",x===b);});
+    renderAll();};
+});
+function renderCal(){
+  $("calTitle").textContent=curY+" 年 "+(curM+1)+" 月";
+  var first=new Date(curY,curM,1),startDow=first.getDay();
+  var days=new Date(curY,curM+1,0).getDate();
+  var evts=festivalsInMonth(curY,curM,curType);
+  var byDay={};evts.forEach(function(e){(byDay[e.date.getDate()]=byDay[e.date.getDate()]||[]).push(e);});
+  var html=["日","一","二","三","四","五","六"].map(function(d){return '<div class="dow">週'+d+"</div>";}).join("");
+  for(var i=0;i<startDow;i++)html+='<div class="day empty"></div>';
+  var today=new Date();
+  for(var d=1;d<=days;d++){
+    var isToday=today.getFullYear()===curY&&today.getMonth()===curM&&today.getDate()===d;
+    html+='<div class="day'+(isToday?" today":"")+'"><span class="num">'+d+"</span>"+
+      (byDay[d]||[]).map(function(e){return '<button class="evt '+e.fest.type+'" data-id="'+e.fest.id+'">'+e.fest.name+(e.estimated?"（約）":"")+"</button>";}).join("")+"</div>";
+  }
+  $("cal").innerHTML=html;
+  bindEvts($("cal"));
+}
+function renderList(){
+  var y=new Date().getFullYear();
+  var items=filterByType(curType).map(function(f){
+    var info=dateInfoInYear(f,y);
+    if(info.date<startOfDay(new Date()))info=dateInfoInYear(f,y+1);
+    return{fest:f,date:info.date,estimated:info.estimated};
+  }).sort(function(a,b){return a.date-b.date;});
+  $("list").innerHTML=items.map(function(e){
+    return '<button class="card" data-id="'+e.fest.id+'"><span class="tag '+e.fest.type+'">'+TYPES[e.fest.type]+"</span>"+
+    "<h3>"+e.fest.name+"</h3><div class='meta'>📅 "+e.fest.rule+"<br>🗓️ 下次約："+fmtDate(e.date)+(e.estimated?"（約略）":"（近似）")+"<br>📍 "+e.fest.region+"</div></button>";
+  }).join("");
+  bindEvts($("list"));
+}
+function bindEvts(root){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-id]"),function(b){
+    b.onclick=function(){showDetail(b.getAttribute("data-id"));};
+  });
+}
+function showDetail(id){
+  var f=festById(id);if(!f)return;
+  var y=new Date().getFullYear(),info=dateInfoInYear(f,y);
+  if(info.date<startOfDay(new Date()))info=dateInfoInYear(f,y+1);
+  function ul(arr){return "<ul>"+arr.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ul>";}
+  var d=$("detail");d.classList.remove("hidden");
+  d.innerHTML='<span class="tag '+f.type+'">'+TYPES[f.type]+"</span><h2>"+f.name+"</h2>"+
+  "<p>📅 日期規則："+f.rule+"<br>🗓️ 下次約："+fmtDate(info.date)+(info.estimated?"（約略日期，依部落／主辦單位公告）":"（國曆近似換算，請以農民曆為準）")+"<br>📍 地區："+f.region+"</p>"+
+  "<h4>📖 由來</h4><p>"+f.origin+"</p>"+
+  "<h4>🎎 習俗</h4>"+ul(f.customs)+
+  "<h4>🚫 禁忌</h4>"+ul(f.taboos)+
+  "<h4>🍽️ 節慶食物</h4>"+ul(f.foods);
+  if(d.scrollIntoView)d.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function renderAll(){renderCountdown();renderCal();renderList();}
+$("prevMonth").onclick=function(){curM--;if(curM<0){curM=11;curY--;}renderCal();};
+$("nextMonth").onclick=function(){curM++;if(curM>11){curM=0;curY++;}renderCal();};
+$("viewCal").onclick=function(){view="cal";$("calSection").classList.remove("hidden");$("listSection").classList.add("hidden");$("viewCal").className="btn";$("viewList").className="btn alt";};
+$("viewList").onclick=function(){view="list";$("listSection").classList.remove("hidden");$("calSection").classList.add("hidden");$("viewList").className="btn";$("viewCal").className="btn alt";renderList();};
+renderAll();
+</script>
+</body>
+</html>
